@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import Etage from '../Etage.astro';
+import coeur from '../../assets/img/coeur.webp';
+import { lien } from '../../lib/url.ts';
+---
+
+<Etage id="que-la-famille" astre={{ x: '50%', y: '45%', taille: '62svh' }} astreMobile={{ x: '56%', y: '33%', taille: '78vw' }}>
+  <div slot="scene" class="coeur">
+    <Image src={coeur} alt="Le cœur de la pochette de Que la famille : un muscle rouge, emballé jusqu'à mi-hauteur dans des billets de 500 euros." widths={[402, 804]} sizes="(min-width: 800px) 46svh, 60vw" />
+  </div>
+  <div class="grille">
+    <p class="chapo">Un cœur, des billets, une pièce gravée QLF. Le 2 mars 2015, la pochette dit déjà tout du disque.</p>
+    <div class="colonne">
+      <p>Douze titres, cinquante et une minutes. Les nappes flottent, les voix passent dans l'Auto-Tune jusqu'à devenir un instrument de plus, et dessous, les mots restent ceux du quartier. Rien n'est décoré.</p>
+      <p>Aux manettes du mix, un ingénieur du son nommé Nk.F. Il ne les quittera plus : toute la discographie passe par lui, et certains morceaux y restent jusqu'à trente heures.</p>
+      <p>Pas de maison de disques, pas de tête d'affiche invitée. Que la famille, au pied de la lettre.</p>
+      <p><a class="bouton" href={lien('/disques/que-la-famille/')}>Ouvrir le disque</a></p>
+    </div>
+    <p class="tampon">
+      <strong>Double platine</strong>
+      <span>le 28 février 2025. Dix ans après la sortie, moins deux jours.</span>
+    </p>
+  </div>
+</Etage>
+
+<style>
+  .coeur { position: absolute; left: 56%; top: 33%; width: min(36svh, 56vw); translate: -50% -50%; rotate: 4deg; }
+  .coeur :global(img) { width: 100%; transform-origin: 48% 60%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .coeur :global(img) { animation: battre 1.85s ease-in-out infinite; }
+  }
+  @keyframes battre { 0%, 38%, 100% { scale: 1; } 12% { scale: 1.035; } 22% { scale: 1.005; } 28% { scale: 1.022; } }
+  .grille { display: grid; gap: 2.6rem; }
+  .tampon { display: grid; gap: 0.3rem; max-width: 19rem; color: #8f0f31; }
+  .tampon strong { font-family: var(--titre); font-weight: 900; font-stretch: 62%; font-size: clamp(3rem, 2rem + 4vw, 5.4rem); line-height: 0.88; text-transform: uppercase; }
+  .tampon span { font-size: var(--t-petit); line-height: 1.35; }
+  @media (min-width: 800px) { .coeur { left: 50%; top: 44%; width: 46svh; } }
+  @media (min-width: 900px) {
+    .grille { grid-template-columns: 7fr 6fr; column-gap: 7vw; padding-right: 5rem; }
+    .chapo { align-self: start; font-size: clamp(2rem, 3.3vw, 3.4rem); }
+    .colonne { grid-row: span 2; }
+    .tampon { align-self: end; }
+  }
+</style>

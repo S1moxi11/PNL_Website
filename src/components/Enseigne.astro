@@ -1,0 +1,51 @@
+---
+/**
+ * Titre qui remplit exactement la largeur disponible. Les facteurs sont calculés au build
+ * (voir lib/lettres.ts). Sur grand écran les lignes sont mises bout à bout.
+ */
+import { calage, espaceMot } from '../lib/lettres.ts';
+
+interface Props {
+  lignes: string[];
+  wdth: number;
+  niveau?: 'h1' | 'h2' | 'p';
+  id?: string;
+  /** Hauteur maximale, en svh, pour que le titre tienne dans la scène. */
+  plafond?: number;
+}
+const { lignes, wdth, niveau: Balise = 'h2', id, plafond = 46 } = Astro.props;
+const M = lignes.map((l) => l.toLocaleUpperCase('fr'));
+const large = calage(M.join(' '), wdth);
+---
+
+<Balise id={id} class="enseigne" style={`--w:${wdth}%;--large:${large.toFixed(4)};--plafond:${plafond};--mot:${espaceMot(wdth).toFixed(3)}em`}>
+  {
+    M.map((l, i) => (
+      <span style={`--ligne:${calage(l, wdth).toFixed(4)}`}>{i < M.length - 1 ? `${l} ` : l}</span>
+    ))
+  }
+</Balise>
+
+<style>
+  .enseigne { container-type: inline-size; width: 100%; font-stretch: var(--w); }
+  span {
+    display: block; width: max-content; white-space: nowrap;
+    font-size: min(100cqi * var(--ligne), var(--plafond) * 1svh);
+    padding-top: 0.1em; word-spacing: var(--mot);
+  }
+  @media (min-width: 800px) {
+    span { display: inline; font-size: min(100cqi * var(--large), var(--plafond) * 1.55svh); padding-top: 0; }
+      .enseigne { white-space: nowrap; }
+  }
+  /* Les lettres s'ouvrent quand la scène arrive. Le calage vise la largeur finale : rien ne déborde. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global([data-scene]) .enseigne {
+        animation: ouvrir linear both;
+        animation-timeline: --scene;
+        animation-range: entry 45% contain 85%;
+      }
+    }
+  }
+  @keyframes ouvrir { from { font-stretch: 50%; } to { font-stretch: var(--w); } }
+</style>

@@ -1,0 +1,65 @@
+---
+/** Un étage du récit : une scène épinglée (astre, date, titre), puis son contenu. */
+import { etage } from '../data/etages.ts';
+import { astre as corps, zone } from '../lib/styleEre.ts';
+import Enseigne from './Enseigne.astro';
+
+interface Props {
+  id: string;
+  /** Où l'astre se pose dans la scène, et sa taille. */
+  astre: { x: string; y: string; taille: string };
+  astreMobile?: { x: string; y: string; taille: string };
+  muet?: boolean;
+}
+const { id, astre, astreMobile = astre, muet = false } = Astro.props;
+const e = etage(id);
+const pos = (a: Props['astre'], s: string) => `--x${s}:${a.x};--y${s}:${a.y};--t${s}:${a.taille}`;
+---
+
+<section
+  id={id}
+  class:list={['etage', { coupe: e.ere.ciel.coupe }]}
+  aria-labelledby={`${id}-titre`}
+  data-etage={id}
+  data-encre={e.ere.encre}
+  data-fond={e.ere.ciel.tons[1]}
+  {...zone(e.ere)}
+>
+  <div class="piste">
+    <div class:list={['scene', { 'scene--muette': muet }]} data-scene>
+      <div class="astre" {...corps(e.ere.astre, `${pos(astre, 'd')};${pos(astreMobile, 'm')}`)}></div>
+      <slot name="scene" />
+      <div class="pied">
+        <p class="date">{e.periode}</p>
+        {
+          muet ? (
+            <h2 id={`${id}-titre`} class="chuchote">{e.nom}</h2>
+          ) : (
+            <Enseigne lignes={e.titre} wdth={e.wdth} id={`${id}-titre`} />
+          )
+        }
+      </div>
+    </div>
+  </div>
+  <div class="corps"><slot /></div>
+</section>
+
+<style>
+  .etage { position: relative; }
+  .piste { height: 165svh; view-timeline: --scene block; }
+  .scene { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; padding: 22svh var(--bord) clamp(1.6rem, 5svh, 3.4rem); }
+  .astre {
+    position: absolute; left: var(--xm); top: var(--ym); width: var(--tm); aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  }
+  @media (min-width: 800px) { .astre { left: var(--xd); top: var(--yd); width: var(--td); } }
+  @media (max-width: 999px) { .scene { padding-bottom: 6.2rem; } }
+  @media (min-width: 1000px) { .scene { padding-right: calc(var(--bord) + 3.8rem); } }
+  .pied { position: relative; }
+  .date { font-family: var(--titre); font-weight: 700; font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.6rem); line-height: 1.1; margin-bottom: 0.9rem; }
+  .corps { position: relative; padding: 6svh var(--bord) 34svh; }
+  .scene--muette { justify-content: center; align-items: center; text-align: center; padding: 0; }
+  .scene--muette .pied { margin-top: 34svh; }
+  .chuchote { font-family: var(--texte); font-weight: 400; font-style: normal; font-size: var(--t-corps); letter-spacing: 0; }
+  .scene--muette .date { font-family: var(--texte); font-weight: 400; font-size: var(--t-petit); margin-bottom: 0.3rem; }
+  @media (max-height: 520px) { .piste { height: auto; } .scene { position: relative; height: auto; min-height: 130svh; } }
+</style>

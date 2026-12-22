@@ -1,0 +1,90 @@
+---
+import { ouverture } from '../data/etages.ts';
+import { nombreDeMorceaux } from '../data/disques.ts';
+import { batir } from '../lib/lettres.ts';
+import { alea } from '../lib/ville.ts';
+import { astre, zone } from '../lib/styleEre.ts';
+import { lien } from '../lib/url.ts';
+import Horizon from './Horizon.astro';
+
+const grille = { pasX: 25, pasY: 33, l: 12, h: 18 };
+const variantes = [
+  { nom: 'large', ...batir('PNL', 118, 640, grille, 0.26, alea(1986), 40) },
+  { nom: 'haut', ...batir('PNL', 50, 640, { pasX: 19, pasY: 27, l: 9, h: 14 }, 0.26, alea(1989), 14) },
+];
+---
+
+<section class="ouverture" data-ouverture aria-labelledby="titre-site" {...zone(ouverture)}>
+  <div class="astre" {...astre(ouverture.astre)}></div>
+  <div class="mot">
+    <h1 id="titre-site" class="hors-vue">PNL : deux frères, des Tarterêts au sommet</h1>
+    <p class="chapo">
+      Tarik et Nabil Andrieu, de la cité des Tarterêts au sommet de la tour Eiffel. Une histoire en neuf étages.
+    </p>
+    <div class="actions">
+      <a class="bouton" href="#tarterets">Entrer dans l'immeuble</a>
+      <a class="bouton bouton--creux" href={lien('/cite/')}>Les {nombreDeMorceaux} morceaux</a>
+    </div>
+  </div>
+  {
+    variantes.map((v) => (
+      <svg class={`tours tours--${v.nom}`} viewBox={`-4 -26 ${v.largeur + 34} ${v.hauteur + 26}`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={v.d} fill="#4b3478" transform="translate(24 -18)" />
+        <path d={v.d} fill="#33265f" transform="translate(12 -9)" />
+        <path d={v.d} fill="#191b46" />
+        <path d={v.toutes} fill="#2b2b63" />
+        <path d={v.allumees} fill="#ffc46b" />
+        <path class="veille" d={v.toutes} fill="#ffe3a8" />
+      </svg>
+    ))
+  }
+  <div class="devant"><Horizon couleur="#141a3f" /></div>
+</section>
+
+<script>
+  // Une lampe dans la main du visiteur : les fenêtres s'allument sous le pointeur.
+  const scene = document.querySelector<HTMLElement>('[data-ouverture]');
+  if (scene && matchMedia('(hover: hover)').matches) {
+    const tours = [...scene.querySelectorAll<SVGElement>('.tours')];
+    scene.addEventListener(
+      'pointermove',
+      (e) => {
+        for (const t of tours) {
+          const b = t.getBoundingClientRect();
+          if (!b.width) continue;
+          t.style.setProperty('--lx', `${((e.clientX - b.left) / b.width) * 100}%`);
+          t.style.setProperty('--ly', `${((e.clientY - b.top) / b.height) * 100}%`);
+        }
+        scene.dataset.lampe = '';
+      },
+      { passive: true },
+    );
+    scene.addEventListener('pointerleave', () => delete scene.dataset.lampe);
+  }
+</script>
+
+<style>
+  .ouverture { position: relative; height: 100svh; min-height: 34rem; overflow: clip; }
+  .astre { position: absolute; left: 63%; top: 47%; width: clamp(9rem, 27vh, 17rem); aspect-ratio: 1; translate: -50% -50%; }
+  .mot { position: relative; z-index: 3; padding: clamp(5.2rem, 12svh, 8rem) var(--bord) 0; }
+  .chapo { max-width: 21em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
+  .bouton { --fond-bouton: #2b2560; }
+  .tours { position: absolute; left: var(--bord); right: var(--bord); bottom: 7svh; width: calc(100% - 2 * var(--bord)); height: 50svh; overflow: visible; }
+  .tours--large { display: none; }
+  .devant { position: absolute; inset: auto 0 0; height: 21svh; z-index: 2; }
+  .veille {
+    opacity: 0; transition: opacity 0.5s;
+    mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #000 0, #000a 7%, transparent 17%);
+    mask-origin: view-box; mask-clip: no-clip;
+  }
+  [data-lampe] .veille { opacity: 1; }
+  @media (min-width: 800px) {
+    .tours--large { display: block; height: 54svh; }
+    .tours--haut { display: none; }
+    .astre { left: 71.5%; top: 34%; }
+  }
+  @media (min-width: 800px) and (max-aspect-ratio: 1) { .astre { left: 76%; top: 40%; } }
+  @media (max-width: 799px) { .astre { left: 82%; top: 41.5svh; width: 8rem; } .devant { height: 17svh; } }
+  @media (max-height: 520px) and (min-width: 600px) { .astre { left: 84%; top: 34%; width: 8rem; } }
+</style>

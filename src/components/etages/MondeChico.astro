@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import Etage from '../Etage.astro';
+import pochette from '../../assets/disques/le-monde-chico.jpg';
+import cave from '../../assets/img/freres-cave.jpg';
+import { lien } from '../../lib/url.ts';
+---
+
+<Etage id="le-monde-chico" astre={{ x: '50%', y: '37%', taille: 'min(30svh, 24vw)' }} astreMobile={{ x: '50%', y: '38%', taille: '32vw' }}>
+  <div class="moities">
+    <div class="gauche">
+      <p class="chapo">Le 12 juin 2015, un clip tourné dans les barres de Scampia fait basculer le rap français.</p>
+      <p>Ils sont partis à Naples avec quelques amis. « Le monde ou rien » montre une cité italienne que les spectateurs de Gomorra connaissent déjà, et deux inconnus qui y marchent comme chez eux.</p>
+      <p>Au printemps suivant, le titre est repris en slogan dans les manifestations contre la loi Travail. Trois mots, plus rien à expliquer.</p>
+      <div class="photo photo--teinte"><Image src={cave} alt="Les deux frères dans un sous-sol, en noir et blanc, entourés de leurs proches." widths={[480]} sizes="(min-width: 900px) 30vw, 80vw" /></div>
+    </div>
+    <div class="droite">
+      <a class="pochette" href={lien('/disques/le-monde-chico/')} aria-label="Ouvrir le disque Le Monde Chico">
+        <Image src={pochette} alt="Pochette du Monde Chico : un visage en deux moitiés, magenta et rouge, derrière une seule paire de lunettes jaunes." widths={[500]} sizes="(min-width: 900px) 36vw, 84vw" transition:name="pochette-le-monde-chico" />
+      </a>
+      <p>L'album sort le 30 octobre. Sur la pochette, un visage coupé en deux dans la hauteur et réuni par des lunettes : le groupe, en un dessin.</p>
+      <p>Entre-temps ils ont pris goût au voyage. « J'suis PNL » part en Espagne, « Oh Lala » en Islande. Des histoires de hall d'immeuble, posées dans des paysages sans personne.</p>
+      <p><a class="bouton" href={lien('/monde/')}>Suivre les clips sur le globe</a></p>
+    </div>
+  </div>
+</Etage>
+
+<style>
+  .moities { display: grid; gap: 3.4rem; }
+  .moities > div > * + * { margin-top: 1.15em; }
+  .bouton { --fond-bouton: #b00832; }
+  .photo { --teinte: #ff4fa8; aspect-ratio: 1; margin-top: 2.4rem !important; }
+  .photo :global(img) { object-position: 50% 30%; }
+  .pochette { display: block; border-radius: 3px; overflow: hidden; }
+  .pochette :global(img) { width: 100%; transition: scale 0.9s var(--sortie); }
+  .pochette:hover :global(img) { scale: 1.04; }
+  @media (min-width: 900px) {
+    .moities { grid-template-columns: 1fr 1fr; gap: 0; margin-inline: calc(var(--bord) * -1); }
+    .gauche, .droite { padding-inline: var(--bord); }
+    .gauche { padding-right: clamp(2.5rem, 7vw, 8rem); }
+    .droite { padding-left: clamp(2.5rem, 5vw, 6rem); padding-right: calc(var(--bord) + 5rem); margin-top: 24svh; }
+  }
+  @media (max-width: 899px) {
+    /* Une colonne : la coupe passe sous le texte, la moitié de gauche décale vers la droite et inversement. */
+    .gauche { padding-right: 6vw; }
+    .droite { padding-left: 6vw; }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import Etage from '../Etage.astro';
+import pochette from '../../assets/disques/dans-la-legende.jpg';
+import { saga } from '../../data/clips.ts';
+import { lien } from '../../lib/url.ts';
+
+const max = Math.max(...saga.map((s) => s.minutes));
+const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Etage id="dans-la-legende" astre={{ x: '66%', y: '38%', taille: 'min(58svh, 44vw)' }} astreMobile={{ x: '54%', y: '36%', taille: '76vw' }}>
+  <div class="haut">
+    <a class="pochette" href={lien('/disques/dans-la-legende/')} aria-label="Ouvrir le disque Dans la légende">
+      <Image src={pochette} alt="Pochette de Dans la légende : deux visages orange et violets, la Terre reflétée dans leurs lunettes." widths={[500, 900, 1200]} sizes="(min-width: 900px) 42vw, 92vw" transition:name="pochette-dans-la-legende" />
+    </a>
+    <div class="colonne">
+      <p class="chapo">La Terre tient dans une paire de lunettes. En un an, le point de vue a changé.</p>
+      <p>Le 16 septembre 2016, les guitares rejoignent les synthés, le tempo descend encore, et toute une génération découvre qu'elle aime le cloud rap. En mai 2017, l'album est disque de diamant : 500 000 ventes, en indépendant.</p>
+      <p>Quelques mois plus tôt, « La vie est belle » les a emmenés dans le désert du Namib. Le clip suivant repart de plus bas.</p>
+    </div>
+  </div>
+  <div class="saga">
+    <h3 class="inter">Une seule histoire, quatre épisodes, chacun plus long que le précédent</h3>
+    <ol role="list">
+      {
+        saga.map((s, i) => (
+          <li style={`--l:${((s.minutes / max) * 100).toFixed(1)}%`}>
+            <div class="bande" aria-hidden="true">
+              {Array.from({ length: s.minutes }, () => (
+                <i />
+              ))}
+            </div>
+            <p>
+              <strong>{s.titre}</strong>
+              <span>
+                {s.minutes} min, {i === 0 ? "la veille de l'album" : `le ${jour.format(new Date(s.date))}`}
+              </span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="colonne">Un film de cité découpé en feuilleton et mis en ligne gratuitement, sur dix mois. Une image par minute ci-dessus : quand arrive le dernier volet, « Jusqu'au dernier gramme », on n'est plus dans le clip.</p>
+  </div>
+</Etage>
+
+<style>
+  .haut { display: grid; gap: 2.6rem; }
+  .pochette { display: block; overflow: hidden; border-radius: 3px; }
+  .pochette :global(img) { width: 100%; transition: scale 0.9s var(--sortie); }
+  .pochette:hover :global(img) { scale: 1.04; }
+  .saga { margin-top: 7rem; }
+  .saga h3 { max-width: 20em; font-stretch: 100%; }
+  .saga ol { margin: 2.2rem 0 2.6rem; display: grid; gap: 1.5rem; }
+  .bande { display: flex; gap: 3px; width: var(--l); padding: 9px 5px; background: var(--encre); border-radius: 3px; position: relative; }
+  .bande::before, .bande::after { content: ''; position: absolute; inset: 2.5px 5px auto; height: 4px; background: repeating-linear-gradient(90deg, #ffd9a0 0 5px, transparent 5px 11px); }
+  .bande::after { inset: auto 5px 2.5px; }
+  .bande i { flex: 1; height: clamp(1.9rem, 4.6vw, 4.2rem); background: linear-gradient(#ffb31f, #ff7a4d 55%, #c2407f); border-radius: 1px; }
+  .saga li p { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; align-items: baseline; margin-top: 0.5rem; }
+  .saga li strong { font-family: var(--titre); font-weight: 800; font-size: 1.15rem; font-stretch: 105%; }
+  .saga li span { font-size: var(--t-petit); }
+  @media (min-width: 900px) {
+    .haut { grid-template-columns: 6fr 6fr; gap: 6vw; align-items: end; padding-right: 5rem; }
+    .pochette { margin-left: calc(var(--bord) * -1); }
+    .saga { padding-right: 5rem; }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .bande { animation: derouler linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    }
+  }
+  @keyframes derouler { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+</style>

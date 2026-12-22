@@ -1,0 +1,149 @@
+---
+/** Navigation du récit : le panneau d'un ascenseur d'immeuble. */
+import { etages } from '../data/etages.ts';
+const montee = [...etages].reverse();
+---
+
+<nav class="ascenseur" aria-label="Étages du récit" data-ascenseur>
+  <button class="afficheur" type="button" aria-expanded="false" aria-controls="panneau">
+    <span class="hors-vue">Choisir un étage. Étage actuel : </span>
+    <span class="fleche" aria-hidden="true"></span>
+    <span class="niveau" data-niveau>RDC</span>
+    <span class="nom" data-nom>Les Tarterêts</span>
+  </button>
+  <ol id="panneau" class="panneau" role="list">
+    {
+      montee.map((e) => (
+        <li>
+          <a href={`#${e.id}`} data-vers={e.id} data-bouton={e.bouton}>
+            <span class="touche">{e.bouton}</span>
+            <span class="libelle">{e.nom}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-ascenseur]')!;
+  const afficheur = nav.querySelector<HTMLButtonElement>('.afficheur')!;
+  const niveau = nav.querySelector<HTMLElement>('[data-niveau]')!;
+  const nom = nav.querySelector<HTMLElement>('[data-nom]')!;
+  const liens = [...nav.querySelectorAll<HTMLAnchorElement>('[data-vers]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-etage]')];
+
+  const ouvrir = (oui: boolean) => {
+    nav.toggleAttribute('data-ouvert', oui);
+    afficheur.setAttribute('aria-expanded', String(oui));
+  };
+  afficheur.addEventListener('click', () => ouvrir(!nav.hasAttribute('data-ouvert')));
+  nav.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.hasAttribute('data-ouvert')) {
+      ouvrir(false);
+      afficheur.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!nav.contains(e.target as Node)) ouvrir(false);
+  });
+  liens.forEach((l) => l.addEventListener('click', () => ouvrir(false)));
+
+  // Sur mobile la pastille se réduit au numéro ; le nom ne s'affiche qu'au passage d'un étage.
+  let minuteur = 0;
+  const annoncer = () => {
+    nav.toggleAttribute('data-annonce', true);
+    clearTimeout(minuteur);
+    minuteur = window.setTimeout(() => nav.removeAttribute('data-annonce'), 2200);
+  };
+
+  let actuel = '';
+  const observateur = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees) {
+        if (!e.isIntersecting) continue;
+        const s = e.target as HTMLElement;
+        const id = s.dataset.etage!;
+        if (actuel) annoncer();
+        const avant = sections.findIndex((x) => x.dataset.etage === actuel);
+        const apres = sections.indexOf(s);
+        nav.dataset.sens = apres >= avant ? 'haut' : 'bas';
+        actuel = id;
+        nav.style.setProperty('--encre-asc', s.dataset.encre!);
+        nav.style.setProperty('--fond-asc', s.dataset.fond!);
+        for (const l of liens) {
+          const oui = l.dataset.vers === id;
+          if (oui) {
+            l.setAttribute('aria-current', 'location');
+            niveau.textContent = l.dataset.bouton!;
+            nom.textContent = l.querySelector('.libelle')!.textContent;
+          } else l.removeAttribute('aria-current');
+        }
+      }
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  sections.forEach((s) => observateur.observe(s));
+  // Le panneau n'apparaît qu'une fois entré dans l'immeuble.
+  new IntersectionObserver(([e]) => nav.toggleAttribute('data-dehors', e!.isIntersecting), {
+    rootMargin: '0px 0px -45% 0px',
+  }).observe(document.querySelector('[data-ouverture]')!);
+</script>
+
+<style>
+  .ascenseur {
+    --encre-asc: #f6ecd6; --fond-asc: #0f3b4c;
+    position: fixed; z-index: 20; right: clamp(0.8rem, 1.6vw, 1.6rem); bottom: max(1rem, env(safe-area-inset-bottom));
+    font-family: var(--titre); font-weight: 800; color: var(--fond-asc);
+    transition: opacity 0.4s, translate 0.6s var(--sortie), visibility 0.4s;
+  }
+  .ascenseur[data-dehors] { opacity: 0; visibility: hidden; translate: 0 1rem; }
+  .afficheur {
+    display: flex; align-items: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.5rem 1.1rem 0.5rem 0.9rem;
+    border: 0; border-radius: 999px; background: var(--encre-asc); color: var(--fond-asc);
+    font-weight: 800; font-size: 1rem; line-height: 1; transition: background 0.6s, color 0.6s;
+  }
+  .fleche { width: 0.7em; height: 0.62em; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: rotate 0.4s var(--sortie); }
+  [data-sens='bas'] .fleche { rotate: 180deg; }
+  .niveau { font-weight: 900; font-size: 1.25rem; min-width: 1.1em; }
+  .nom {
+    font-stretch: 88%; font-weight: 700; white-space: nowrap; overflow: hidden; max-width: 0; margin-left: -0.6rem; opacity: 0;
+    transition: max-width 0.6s var(--sortie), opacity 0.3s, margin 0.6s var(--sortie);
+  }
+  [data-annonce] .nom, [data-ouvert] .nom { max-width: 12rem; margin-left: 0; opacity: 1; }
+  .panneau {
+    position: absolute; right: 0; bottom: calc(100% + 0.6rem); width: min(19rem, calc(100vw - 1.6rem)); padding: 0.7rem;
+    background: var(--encre-asc); border-radius: 1.6rem; transform-origin: 100% 100%;
+    visibility: hidden; opacity: 0; scale: 0.92; transition: opacity 0.2s, scale 0.45s var(--ressort), visibility 0.2s, background 0.6s;
+  }
+  [data-ouvert] .panneau { visibility: visible; opacity: 1; scale: 1; }
+  .panneau a { display: flex; align-items: center; gap: 0.8rem; min-height: 2.85rem; padding: 0.15rem 0.6rem 0.15rem 0.2rem; border-radius: 999px; text-decoration: none; }
+  .touche {
+    flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; font-size: 1rem; line-height: 1;
+    box-shadow: inset 0 0 0 2px currentColor; font-stretch: 78%; transition: background 0.3s, color 0.3s;
+  }
+  .libelle { font-stretch: 92%; font-size: 1rem; font-weight: 700; transition: font-stretch 0.4s var(--sortie); }
+  a:hover .libelle { font-stretch: 122%; }
+  a[aria-current] .touche { background: var(--fond-asc); color: var(--encre-asc); box-shadow: none; }
+
+  /* Grand écran : le panneau reste visible, réduit à ses touches ; les noms sortent au survol. */
+  @media (min-width: 1000px) and (min-height: 600px) {
+    .ascenseur { bottom: 50%; translate: 0 50%; }
+    .ascenseur[data-dehors] { translate: 1rem 50%; }
+    .afficheur { display: none; }
+    .panneau {
+      position: static; width: auto; padding: 0.4rem; border-radius: 999px; visibility: inherit; opacity: 1; scale: 1;
+    }
+    .panneau a { position: relative; min-height: 0; padding: 0.16rem; }
+    .touche { width: 2.35rem; height: 2.35rem; box-shadow: none; }
+    a:hover .touche { box-shadow: inset 0 0 0 2px currentColor; }
+    a[aria-current] .touche { box-shadow: none; }
+    .libelle {
+      position: absolute; right: calc(100% + 0.9rem); padding: 0.5rem 0.9rem; border-radius: 999px; white-space: nowrap; line-height: 1.1;
+      background: var(--encre-asc); opacity: 0; translate: 0.6rem 0; pointer-events: none;
+      transition: opacity 0.2s, translate 0.35s var(--sortie), font-stretch 0.4s var(--sortie);
+    }
+    a:hover .libelle, a:focus-visible .libelle { opacity: 1; translate: 0 0; }
+  }
+  @media (forced-colors: active) { .afficheur, .panneau { border: 1px solid; } }
+</style>

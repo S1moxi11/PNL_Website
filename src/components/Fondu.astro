@@ -1,0 +1,91 @@
+---
+/** Table de mixage : d'un frère à l'autre. Au centre, les deux moitiés forment un seul visage. */
+import { Image } from 'astro:assets';
+import ademo from '../assets/img/ademo.jpg';
+import nos from '../assets/img/nos.jpg';
+---
+
+<div class="fondu" data-fondu>
+  <div class="visages">
+    <div class="plan plan--a"><Image src={ademo} alt="Portrait d'Ademo, lunettes de soleil, la tour Eiffel derrière lui." widths={[500, 700]} sizes="(min-width: 900px) 40vw, 92vw" /></div>
+    <div class="plan plan--n"><Image src={nos} alt="Portrait de N.O.S au soleil, cheveux attachés." widths={[526]} sizes="(min-width: 900px) 40vw, 92vw" /></div>
+    <span class="couture" aria-hidden="true"></span>
+  </div>
+  <label class="hors-vue" for="fondu">Fondu entre les deux frères : vers la droite pour Ademo, vers la gauche pour N.O.S</label>
+  <input id="fondu" type="range" min="0" max="100" value="50" aria-valuetext="Les deux frères" />
+  <div class="fiches">
+    <div class="fiche fiche--a">
+      <h3 class="inter">Ademo</h3>
+      <p class="petit">Tarik, né le 26 décembre 1986. L'aîné. Il écrit depuis ses quinze ans et sort sa première mixtape en 2008.</p>
+    </div>
+    <div class="fiche fiche--n">
+      <h3 class="inter">N.O.S</h3>
+      <p class="petit">Nabil, né le 25 avril 1989. Le cadet. Il se lance en solo en 2011, avant que les deux noms n'en fassent plus qu'un.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const bloc = document.querySelector<HTMLElement>('[data-fondu]');
+  const curseur = bloc?.querySelector<HTMLInputElement>('input');
+  if (bloc && curseur) {
+    const poser = () => {
+      const v = Number(curseur.value);
+      bloc.style.setProperty('--f', String(v / 100));
+      curseur.setAttribute('aria-valuetext', v < 30 ? 'N.O.S' : v > 70 ? 'Ademo' : 'Les deux frères');
+    };
+    curseur.addEventListener('input', poser);
+    // L'image elle-même se manipule : on y glisse le doigt comme sur le curseur.
+    const cadre = bloc.querySelector<HTMLElement>('.visages')!;
+    const suivre = (e: PointerEvent) => {
+      const b = cadre.getBoundingClientRect();
+      curseur.value = String(Math.round(((e.clientX - b.left) / b.width) * 100));
+      poser();
+    };
+    cadre.addEventListener('pointerdown', (e) => {
+      cadre.setPointerCapture(e.pointerId);
+      suivre(e);
+    });
+    cadre.addEventListener('pointermove', (e) => cadre.hasPointerCapture(e.pointerId) && suivre(e));
+    poser();
+  }
+</script>
+
+<style>
+  /* --f : position de la couture. À gauche N.O.S prend tout le cadre, à droite Ademo. */
+  .fondu { --f: 0.5; --c: calc(var(--f) * 100%); }
+  .visages { position: relative; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 3px; background: #0c2f3b; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+  .visages :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  /*
+   * Les deux portraits sont alignés sur les yeux pour que la couture centrale donne un seul visage.
+   * Quand on glisse vers Ademo, le cadre recule (--z) et découvre la tour Eiffel derrière lui.
+   */
+  .plan { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+  .plan--a { --z: clamp(0, (var(--f) - 0.5) * 2.3, 1); clip-path: inset(0 calc(100% - var(--c)) 0 0); }
+  .plan--a :global(img) {
+    width: auto; height: 100%; max-width: none; inset: 0 auto auto 0; object-fit: fill; transform-origin: 0 0; filter: saturate(0.7) contrast(1.05);
+    transform:
+      translate(calc(41.7cqh - var(--z) * 24cqh), calc(43.5cqh - var(--z) * 16.4cqh))
+      rotate(calc((1 - var(--z)) * (1 - var(--z)) * 13deg)) scale(calc(1.72 - var(--z) * 0.7)) translate(-46.8cqh, -27.3cqh);
+  }
+  .plan--n { clip-path: inset(0 0 0 var(--c)); }
+  .plan--n :global(img) { object-position: 13% 0; filter: saturate(0.85); }
+  .couture { position: absolute; inset-block: 0; left: var(--c); width: 3px; margin-left: -1.5px; background: var(--accent); }
+
+  input { appearance: none; width: 100%; height: 3.2rem; margin: 0.4rem 0 0; background: none; cursor: grab; }
+  input:active { cursor: grabbing; }
+  input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--encre) 32%, transparent); }
+  input::-moz-range-track { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--encre) 32%, transparent); }
+  input::-webkit-slider-thumb {
+    appearance: none; width: 3.4rem; height: 1.9rem; margin-top: calc(3px - 0.95rem); border-radius: 0.35rem; border: 0;
+    background: linear-gradient(90deg, transparent calc(50% - 1.5px), #0f3b4c 0 calc(50% + 1.5px), transparent 0) var(--accent);
+  }
+  input::-moz-range-thumb {
+    width: 3.4rem; height: 1.9rem; border-radius: 0.35rem; border: 0;
+    background: linear-gradient(90deg, transparent calc(50% - 1.5px), #0f3b4c 0 calc(50% + 1.5px), transparent 0) var(--accent);
+  }
+  .fiches { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 0.6rem; }
+  .fiche--n { text-align: right; }
+  .fiche h3 { margin-bottom: 0.4rem; transform-origin: 0 100%; font-stretch: calc(60% + var(--f) * 80%); }
+  .fiche--n h3 { font-stretch: calc(60% + (1 - var(--f)) * 80%); }
+</style>

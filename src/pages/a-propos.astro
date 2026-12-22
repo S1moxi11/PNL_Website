@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import Enseigne from '../components/Enseigne.astro';
+import lilas from '../assets/img/lilas.webp';
+import simon from '../assets/img/simon.jpg';
+import { etage } from '../data/etages.ts';
+import { sources } from '../data/sources.ts';
+import { zone } from '../lib/styleEre.ts';
+
+const { ere } = etage('deux-freres');
+---
+
+<Base encre={ere.encre} pied={ere.encre} titre="Derrière le site : Simon Marie, fan de PNL" description="Qui a fait ce site, pourquoi, d'où viennent les informations et comment signaler une erreur.">
+  <main id="contenu" {...zone(ere)}>
+    <Enseigne lignes={['Derrière', 'le site']} wdth={72} niveau="h1" plafond={34} />
+    <div class="grille">
+      <div class="taureau">
+        <Image src={simon} alt="Un taureau de face, noir et blanc, dans un nuage de poussière : l'avatar de Simon." widths={[500, 900]} sizes="(min-width: 950px) 36vw, 92vw" loading="eager" />
+      </div>
+      <div class="colonne">
+        <p class="chapo">Je m'appelle Simon Marie. J'aime le développement web, le sport, le bivouac, et PNL plus que de raison.</p>
+        <p>Étant un très grand fan, je me devais de leur consacrer un site. Leur musique m'inspire, et leur façon de faire a changé le rap français. Écouter leurs morceaux, c'est s'évader, voyager, et trouver une forme de réconfort.</p>
+        <p>Mes études m'ont donné de quoi le construire : du développement, un peu de design graphique. Le reste, c'est l'envie de travailler en équipe, de relever des défis et d'aider les autres à atteindre leurs objectifs.</p>
+        <p>Le reste du temps, je voyage, je dors dehors, je fais du sport et je joue aux jeux vidéo.</p>
+      </div>
+    </div>
+
+    <section id="ecrire" class="ecrire" aria-labelledby="ecrire-titre">
+      <div class="colonne">
+        <h2 id="ecrire-titre" class="inter">M'écrire</h2>
+        <p>Une erreur, une date à corriger, une anecdote à ajouter ? Le formulaire prépare un message sur le dépôt GitHub du site. Vous le relisez avant de l'envoyer, et il sera public.</p>
+        <div class="photo duo"><Image src={lilas} alt="Les deux frères tête contre tête, pull bleu ciel et lunettes dorées, sur un fond lilas." widths={[480, 800]} sizes="(min-width: 950px) 34vw, 92vw" /></div>
+      </div>
+      <form action="https://github.com/S1moxi11/PNL_Website/issues/new" method="get" target="_blank">
+        <label for="objet">Objet</label>
+        <input id="objet" name="title" required maxlength="120" autocomplete="off" />
+        <label for="message">Message</label>
+        <textarea id="message" name="body" rows="6" required maxlength="4000"></textarea>
+        <button class="bouton" type="submit">Continuer sur GitHub</button>
+      </form>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-titre">
+      <div class="colonne">
+        <h2 id="sources-titre" class="inter">Sources</h2>
+        <p>Les dates, durées et chiffres du récit ont été recoupés en décembre 2026. Quand les sources se contredisent, le texte le dit.</p>
+      </div>
+      <ul role="list" class="sources">
+        {
+          sources.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener">{s.nom}</a>
+              <span>{s.pour}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="petit colonne">Ce site est un hommage de fan, sans lien avec PNL, QLF ni leurs partenaires. Les musiques, pochettes et photographies appartiennent à leurs auteurs. Polices : Anybody et Piazzolla, sous licence libre. Carte : Natural Earth.</p>
+    </section>
+  </main>
+  <PiedDePage />
+</Base>
+
+<style>
+  main { padding: clamp(5.5rem, 13svh, 8rem) var(--bord) 8rem; }
+  .grille { display: grid; gap: 2.4rem; margin-top: clamp(2rem, 6svh, 4rem); }
+  .taureau { border-radius: 50%; overflow: hidden; width: min(100%, 30rem); }
+  .taureau :global(img) { width: 100%; mix-blend-mode: luminosity; }
+  .taureau { background: #274bb8; }
+  section { margin-top: 8rem; }
+  h2 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.4rem); }
+  .ecrire { display: grid; gap: 2rem; }
+  .duo { margin-top: 2rem; aspect-ratio: 3 / 2; }
+  form { display: grid; gap: 0.5rem; align-content: start; }
+  label { font-family: var(--titre); font-weight: 700; }
+  input, textarea { width: 100%; padding: 0.85rem 1.1rem; border: 2px solid #0f1d42; border-radius: 0.8rem; background: #ffffffb8; color: #0f1d42; resize: vertical; }
+  textarea { margin-bottom: 0.6rem; }
+  form .bouton { justify-self: start; margin-top: 0.4rem; }
+  label[for='message'] { margin-top: 0.8rem; }
+  .sources { display: grid; gap: 0.1rem 3rem; margin: 2rem 0 3rem; font-size: var(--t-petit); }
+  .sources li { display: flex; flex-wrap: wrap; gap: 0 0.7rem; padding: 0.45rem 0; }
+  .sources a { font-family: var(--titre); font-weight: 700; }
+  @media (min-width: 950px) {
+    .grille { grid-template-columns: 5fr 6fr; gap: 7vw; align-items: center; }
+    .ecrire { grid-template-columns: 5fr 6fr; gap: 7vw; }
+    .sources { grid-template-columns: 1fr 1fr; }
+  }
+</style>

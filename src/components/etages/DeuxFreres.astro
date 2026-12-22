@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Etage from '../Etage.astro';
+import TourEiffel from '../TourEiffel.astro';
+import pochette from '../../assets/disques/deux-freres.webp';
+import audd from '../../assets/disques/au-dd.jpg';
+import bleue from '../../assets/img/scene-bleue.jpg';
+import foule from '../../assets/img/scene-foule.jpg';
+import { lien } from '../../lib/url.ts';
+---
+
+<Etage id="deux-freres" astre={{ x: '50%', y: '43%', taille: 'min(66svh, 60vw)' }} astreMobile={{ x: '50%', y: '40%', taille: '84vw' }}>
+  <div slot="scene" class="medaillon">
+    <Image src={pochette} alt="Pochette de Deux frères : Ademo et N.O.S, bleu et cuivre, au centre d'un anneau de lumière." widths={[500, 900, 1300]} sizes="(min-width: 800px) 64svh, 82vw" />
+  </div>
+  <div class="audd">
+    <div class="colonne">
+      <p class="chapo">22 mars 2019. Un direct sans explication démarre à minuit. À vingt heures, on comprend : ils sont en haut de la tour Eiffel.</p>
+      <p>Neuf mois plus tôt, « À l'ammoniaque » avait rompu le silence depuis l'Afrique du Sud. « Au DD » va plus loin avec moins : un monument, privatisé pour eux. La semaine suivante, le compteur affiche 25 millions de vues.</p>
+      <p>En mai, « Deux frères » fait le chemin inverse. Le clip rejoue leur enfance à la cité Gagarine d'Ivry-sur-Seine, puis aux Tarterêts.</p>
+      <p><a class="bouton" href={lien('/disques/deux-freres/')}>Ouvrir le disque</a></p>
+    </div>
+    <div class="photo affiche"><Image src={audd} alt="Visuel du clip Au DD : le sommet de la tour Eiffel dans la brume." widths={[500]} sizes="(min-width: 900px) 30vw, 70vw" /></div>
+  </div>
+  <TourEiffel />
+  <div class="tournee">
+    <div class="photo t1"><Image src={bleue} alt="Ademo et N.O.S sur scène, dos à dos, baignés de lumière bleue." widths={[450, 675]} sizes="(min-width: 900px) 30vw, 60vw" /></div>
+    <div class="photo t2"><Image src={foule} alt="Les deux frères face à une salle constellée de téléphones allumés." widths={[450, 736]} sizes="(min-width: 900px) 24vw, 52vw" /></div>
+    <div class="colonne">
+      <p class="chapo">La tournée devait suivre. Elle arrive avec deux ans de retard.</p>
+      <p>Prévues pour 2020, reportées de saison en saison par la pandémie, les quatre dates de l'Accor Arena se jouent enfin les 23, 24, 26 et 27 mai 2022. Le 18 juin, ils sont dans les arènes de Nîmes.</p>
+    </div>
+  </div>
+</Etage>
+
+<style>
+  .medaillon { position: absolute; left: 50%; top: 40%; width: 82.5vw; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden; }
+  .medaillon :global(img) { width: 100%; height: 100%; object-fit: cover; scale: 1.02; }
+  .audd { display: grid; gap: 2.4rem; }
+  .affiche { width: min(74vw, 25rem); aspect-ratio: 1; justify-self: end; }
+  .tournee { position: relative; margin-top: 8rem; display: grid; grid-template-columns: 6fr 5fr; gap: 1rem; align-items: end; }
+  .t1 { aspect-ratio: 9 / 15; }
+  .t2 { aspect-ratio: 9 / 13; }
+  .tournee .colonne { grid-column: 1 / -1; margin-top: 1.4rem; }
+  @media (min-width: 800px) { .medaillon { top: 43%; width: min(65svh, 59vw); } }
+  @media (min-width: 900px) {
+    .audd { grid-template-columns: 7fr 4fr; gap: 6vw; align-items: center; padding-right: 5rem; }
+    .chapo { font-size: clamp(1.9rem, 2.7vw, 2.8rem); }
+    .audd .colonne { max-width: 40rem; }
+    .affiche { width: 100%; }
+    .tournee { grid-template-columns: 4fr 3fr 5fr; gap: 1.6rem; padding-right: 5rem; }
+    .tournee .colonne { grid-column: auto; margin: 0 0 0 2vw; }
+  }
+</style>

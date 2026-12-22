@@ -1,0 +1,235 @@
+---
+import Base from '../layouts/Base.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import Enseigne from '../components/Enseigne.astro';
+import { ouverture } from '../data/etages.ts';
+import { quartiers } from '../data/tours.ts';
+import { dureeTotale, nombreDeMorceaux } from '../data/disques.ts';
+import { zone } from '../lib/styleEre.ts';
+import { lien } from '../lib/url.ts';
+
+const min = 150;
+const max = Math.max(...quartiers.flatMap((q) => q.tours.map((t) => t.s)));
+const heures = quartiers.reduce((a, q) => a + dureeTotale(q.disque), 0);
+const intro = { ...ouverture, ciel: { tons: ['#1b2a63', '#4c3a80', '#7d5a94'] as [`#${string}`, `#${string}`, `#${string}`] } };
+---
+
+<Base
+  titre="La cité : tous les morceaux de PNL, une tour chacun"
+  description={`Les ${nombreDeMorceaux} morceaux des quatre projets de PNL, à explorer et à filtrer. La hauteur de chaque tour est la durée du titre.`}
+>
+  <main id="contenu">
+    <section class="intro" {...zone(intro)}>
+      <Enseigne lignes={['La cité']} wdth={62} niveau="h1" plafond={34} />
+      <p class="chapo">
+        {nombreDeMorceaux} morceaux, une tour chacun. La hauteur, c'est la durée : {Math.floor(heures / 3600)} heures et {Math.round((heures % 3600) / 60)} minutes de musique, du rez-de-chaussée au toit.
+      </p>
+    </section>
+
+    <search class="regie" data-regie>
+      <form role="search" onsubmit="return false">
+        <label class="hors-vue" for="q">Chercher un morceau, un invité, une année, un lieu de tournage</label>
+        <input id="q" type="search" placeholder="Un titre, un invité, un pays…" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+        <fieldset>
+          <legend class="hors-vue">Filtres</legend>
+          <label><input type="checkbox" value="clip" /><span>Avec un clip</span></label>
+          <label><input type="checkbox" value="feat" /><span>Avec des invités</span></label>
+          <label><input type="checkbox" value="long" /><span>Plus de 5 min</span></label>
+        </fieldset>
+      </form>
+      <p class="compte" role="status" data-compte>{nombreDeMorceaux} tours allumées</p>
+    </search>
+
+    {
+      quartiers.map(({ disque: d, tours }) => (
+        <section class:list={['quartier', { coupe: d.ere.ciel.coupe }]} aria-labelledby={`q-${d.slug}`} {...zone(d.ere, `--corps:${d.ere.encre};--lettre:${d.ere.ciel.tons[1]}`)}>
+          <header>
+            <h2 id={`q-${d.slug}`} class="inter">
+              <a href={lien(`/disques/${d.slug}/`)}>{d.titre}</a>
+            </h2>
+            <p class="petit">
+              {d.sortieTexte}, {tours.length} titres
+            </p>
+          </header>
+          <ol role="list" tabindex="-1">
+            {tours.map((t) => (
+              <li style={`--h:${(((t.s - min) / (max - min)) * 100).toFixed(1)}`} data-index={t.index} data-clip={t.clip && ''} data-feat={t.feat && ''} data-s={t.s}>
+                <button type="button" data-tour={JSON.stringify(t)} aria-haspopup="dialog">
+                  <span class="titre">{t.titre}</span>
+                  <span class="duree">{t.duree}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </main>
+
+  <dialog id="palier" aria-labelledby="palier-titre">
+    <form method="dialog"><button class="fermer" aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg></button></form>
+    <p class="petit"><span data-p="disque"></span>, titre <span data-p="n"></span></p>
+    <h2 id="palier-titre" class="inter" data-p="titre"></h2>
+    <p class="feat" data-bloc="feat">avec <span data-p="feat"></span></p>
+    <dl>
+      <div><dt>Durée</dt><dd data-p="duree"></dd></div>
+      <div data-bloc="quand"><dt>Clip</dt><dd data-p="quand"></dd></div>
+      <div data-bloc="ou"><dt>Lieu</dt><dd data-p="ou"></dd></div>
+    </dl>
+    <p data-bloc="note" data-p="note"></p>
+    <p class="ecouter">
+      <a class="bouton" data-ecoute="https://www.youtube.com/results?search_query=" target="_blank" rel="noopener">YouTube</a>
+      <a class="bouton bouton--creux" data-ecoute="https://open.spotify.com/search/" target="_blank" rel="noopener">Spotify</a>
+      <a class="bouton bouton--creux" data-ecoute="https://www.deezer.com/search/" target="_blank" rel="noopener">Deezer</a>
+    </p>
+    <p class="petit"><a data-lien-disque>Ouvrir la fiche du disque</a></p>
+  </dialog>
+  <PiedDePage />
+</Base>
+
+<script>
+  import { normaliser } from '../lib/texte.ts';
+  import type { Tour } from '../data/tours.ts';
+
+  const champ = document.querySelector<HTMLInputElement>('#q')!;
+  const cases = [...document.querySelectorAll<HTMLInputElement>('[data-regie] input[type=checkbox]')];
+  const compte = document.querySelector<HTMLElement>('[data-compte]')!;
+  const tours = [...document.querySelectorAll<HTMLLIElement>('[data-index]')];
+
+  const filtrer = () => {
+    const mots = normaliser(champ.value).split(' ').filter(Boolean);
+    const f = new Set(cases.filter((c) => c.checked).map((c) => c.value));
+    let n = 0;
+    for (const t of tours) {
+      const oui =
+        mots.every((m) => t.dataset.index!.includes(m)) &&
+        (!f.has('clip') || t.dataset.clip !== undefined) &&
+        (!f.has('feat') || t.dataset.feat !== undefined) &&
+        (!f.has('long') || Number(t.dataset.s) > 300);
+      t.toggleAttribute('data-eteinte', !oui);
+      if (oui) n++;
+    }
+    compte.textContent = n === 0 ? 'Aucune tour allumée. Essayez un autre mot.' : `${n} ${n > 1 ? 'tours allumées' : 'tour allumée'}`;
+    // Garde la recherche dans l'adresse, pour partager une vue.
+    const u = new URL(location.href);
+    champ.value.trim() ? u.searchParams.set('q', champ.value.trim()) : u.searchParams.delete('q');
+    f.size ? u.searchParams.set('f', [...f].join('.')) : u.searchParams.delete('f');
+    history.replaceState(null, '', u);
+  };
+  const p = new URLSearchParams(location.search);
+  champ.value = p.get('q') ?? '';
+  const actifs = (p.get('f') ?? '').split('.');
+  cases.forEach((c) => (c.checked = actifs.includes(c.value)));
+  if (champ.value || actifs[0]) filtrer();
+  champ.addEventListener('input', filtrer);
+  cases.forEach((c) => c.addEventListener('change', filtrer));
+
+  // Entrée dans la recherche : on va à la première tour allumée.
+  champ.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const b = tours.find((t) => !t.hasAttribute('data-eteinte'))?.querySelector('button');
+    b?.focus({ preventScroll: true });
+    b?.scrollIntoView({ block: 'center', inline: 'center' });
+  });
+
+  const palier = document.querySelector<HTMLDialogElement>('#palier')!;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tour]');
+    if (!b) return;
+    const t = JSON.parse(b.dataset.tour!) as Tour;
+    const valeurs: Record<string, string | undefined> = {
+      titre: t.titre, disque: t.disque, n: String(t.n), duree: t.duree, feat: t.feat, quand: t.clip?.quand, ou: t.clip?.ou, note: t.clip?.note,
+    };
+    palier.querySelectorAll<HTMLElement>('[data-p]').forEach((el) => (el.textContent = valeurs[el.dataset.p!] ?? ''));
+    palier.querySelectorAll<HTMLElement>('[data-bloc]').forEach((el) => (el.hidden = !valeurs[el.dataset.bloc!]));
+    palier.querySelectorAll<HTMLAnchorElement>('[data-ecoute]').forEach((a) => (a.href = a.dataset.ecoute + encodeURIComponent(`PNL ${t.titre}`)));
+    palier.querySelector<HTMLAnchorElement>('[data-lien-disque]')!.href = `${base}/disques/${t.slug}/`;
+    const q = getComputedStyle(b.closest('.quartier')!);
+    for (const v of ['--encre', '--accent', '--c1', '--c2', '--c3', '--fond-bouton']) palier.style.setProperty(v, q.getPropertyValue(v));
+    palier.showModal();
+  });
+  palier.addEventListener('click', (e) => e.target === palier && palier.close());
+</script>
+
+<style>
+  .intro { padding: clamp(6rem, 15svh, 9rem) var(--bord) 9svh; }
+  .intro .chapo { max-width: 25em; margin-top: 2rem; }
+
+  .regie {
+    position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem;
+    padding: 0.8rem var(--bord); background: #1a1642; color: #fff4e2; --accent: #ffc46b;
+  }
+  form { display: flex; flex-wrap: wrap; gap: 0.6rem; flex: 1 1 32rem; min-width: 0; }
+  input[type='search'] {
+    flex: 1 1 15rem; min-width: 0; min-height: 3rem; padding: 0.5rem 1.2rem; border: 0; border-radius: 999px; background: #fff4e2; color: #1a1642; font-size: 1.1rem;
+  }
+  input[type='search']::placeholder { color: #5f5980; opacity: 1; }
+  fieldset { max-width: 100%; display: flex; gap: 0.4rem; padding: 0; border: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  fieldset label { position: relative; flex: none; }
+  fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  fieldset span {
+    display: grid; place-items: center; min-height: 3rem; padding: 0 1.1rem; border-radius: 999px; box-shadow: inset 0 0 0 2px #fff4e255; white-space: nowrap;
+    font-family: var(--titre); font-weight: 700; font-stretch: 92%; font-size: 0.95rem;
+  }
+  fieldset input:checked + span { background: #ffc46b; color: #1a1642; box-shadow: none; }
+  fieldset input:focus-visible + span { outline: 3px solid #ffc46b; outline-offset: 3px; }
+  .compte { font-family: var(--titre); font-weight: 700; font-stretch: 92%; font-size: 0.95rem; }
+
+  .quartier { --unite: clamp(2.6rem, 3.55vw, 3.7rem); padding: 20svh 0 0; }
+  .quartier header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.2rem; padding: 0 var(--bord); }
+  .quartier h2 { font-size: clamp(1.8rem, 1.3rem + 2vw, 3.2rem); }
+  .quartier h2 a { text-decoration-thickness: 0.07em; }
+  .quartier ol {
+    display: flex; align-items: flex-end; gap: 4px; padding: 3rem var(--bord) 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: var(--bord);
+    scrollbar-width: thin; scrollbar-color: var(--encre) transparent;
+  }
+  .quartier li { flex: 1 0 var(--unite); max-width: 6rem; }
+  .quartier button {
+    position: relative; display: flex; align-items: flex-end; width: 100%; height: calc(15rem + var(--h) * 0.3rem); padding: 0; border: 0; border-radius: 3px 3px 0 0;
+    background: var(--corps); color: var(--lettre); text-align: left; overflow: hidden;
+    transition: height 0.8s var(--ressort), opacity 0.4s, translate 0.5s var(--ressort);
+  }
+  /* Deux colonnes de fenêtres sous l'acrotère, éteintes quand la tour ne répond pas à la recherche. */
+  .quartier button::before {
+    content: ''; position: absolute; inset: 0.6rem 0.55rem auto; height: 4.4rem;
+    background: repeating-linear-gradient(90deg, var(--vitre, #ffc46b) 0 0.5rem, transparent 0.5rem 0.95rem);
+    mask: repeating-linear-gradient(#000 0 0.62rem, transparent 0.62rem 1.1rem);
+  }
+  .quartier:nth-of-type(odd) button { --vitre: color-mix(in oklab, var(--c2) 70%, var(--accent)); }
+  .quartier li:nth-child(3n + 1) button::before { height: 3.2rem; }
+  .quartier li:nth-child(4n + 2) button::before { height: 2.1rem; }
+  .titre {
+    writing-mode: vertical-rl; rotate: 180deg; position: absolute; inset: 5.6rem 0 3rem; display: flex; align-items: center; justify-content: flex-start;
+    font-family: var(--titre); font-weight: 800; font-stretch: 78%; font-size: clamp(1rem, 0.85rem + 0.45vw, 1.3rem); line-height: 1; white-space: nowrap;
+    transition: font-stretch 0.5s var(--sortie);
+  }
+  .duree { width: 100%; padding-bottom: 0.75rem; text-align: center; font-family: var(--titre); font-weight: 700; font-stretch: 70%; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .quartier button:hover .titre { font-stretch: 100%; }
+  .quartier button:hover { height: calc(16.2rem + var(--h) * 0.3rem); }
+  .quartier button:focus-visible { outline-offset: -5px; outline-color: var(--c2); }
+  .quartier li[data-eteinte] button { height: 3.4rem; opacity: 0.32; }
+  .quartier li[data-eteinte] .titre, .quartier li[data-eteinte] button::before { opacity: 0; }
+
+  dialog {
+    margin: auto; width: min(34rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); padding: clamp(1.5rem, 4vw, 2.5rem); border: 0; border-radius: 1.6rem;
+    color: var(--encre); background: linear-gradient(160deg, var(--c1), var(--c2) 60%, var(--c3)); overflow: auto;
+  }
+  dialog::backdrop { background: #0d1030cc; }
+  dialog[open] { animation: palier 0.55s var(--ressort); }
+  @keyframes palier { from { translate: 0 4rem; opacity: 0; } }
+  dialog > * + * { margin-top: 0.8rem; }
+  dialog h2 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3.2rem); font-stretch: 84%; padding-right: 1rem; }
+  dialog form { float: right; margin: 0; flex: none; }
+  .fermer { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; background: var(--encre); color: var(--c2); }
+  .fermer svg { width: 1.1rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.9rem 2.2rem; margin-top: 1.3rem !important; }
+  dt { font-size: var(--t-petit); }
+  dd { margin: 0; font-family: var(--titre); font-weight: 800; font-size: 1.15rem; }
+  .ecouter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.6rem !important; }
+  @media (max-width: 700px) {
+    .regie { padding-block: 0.6rem; }
+    .regie form { flex-basis: 100%; }
+    dialog { margin-bottom: 1rem; }
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/piazzolla/opsz.css';
+import '@fontsource-variable/piazzolla/opsz-italic.css';
+import '../styles/global.css';
+import policeTitre from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
+import policeTexte from '@fontsource-variable/piazzolla/files/piazzolla-latin-opsz-normal.woff2?url';
+import { lien } from '../lib/url.ts';
+
+interface Props {
+  titre: string;
+  description: string;
+  image?: string;
+  /** Couleur de l'en-tête (posé sur le premier ciel de la page) et fond du pied de page. */
+  encre?: string;
+  pied?: string;
+}
+const { titre, description, image = lien('/partage.jpg'), encre = '#fff4e2', pied = '#0a1036' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const pages = [
+  { href: '/', nom: 'Le récit' },
+  { href: '/cite/', nom: 'La cité' },
+  { href: '/monde/', nom: 'Le monde' },
+  { href: '/a-propos/', nom: 'À propos' },
+];
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/svg+xml" href={lien('/favicon.svg')} />
+    <link rel="sitemap" href={lien('/sitemap-index.xml')} />
+    <meta name="theme-color" content="#1b2a63" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={policeTitre} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
+    <slot name="tete" />
+  </head>
+  <body style={`--encre-entete:${encre};--fond-pied:${pied}`}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <canvas id="ciel" aria-hidden="true"></canvas>
+    <header class="entete">
+      <nav aria-label="Pages du site">
+        <ul role="list">
+          {
+            pages.map((p) => {
+              const actif = lien(p.href) === ici;
+              return (
+                <li>
+                  <a href={lien(p.href)} aria-current={actif ? 'page' : undefined}>
+                    {p.nom}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+    </header>
+    <slot />
+    <script>
+      import { demarrerCiel } from '../scripts/ciel.ts';
+      const c = document.querySelector<HTMLCanvasElement>('#ciel');
+      if (c) demarrerCiel(c);
+    </script>
+  </body>
+</html>
+
+<style>
+  .entete { position: absolute; inset: 0 0 auto; z-index: 5; color: var(--encre-entete); }
+  ul { display: flex; gap: clamp(0.2rem, 1.5vw, 1.2rem); padding: clamp(0.7rem, 2vw, 1.4rem) calc(var(--bord) - 0.6rem); }
+  li:first-child { margin-right: auto; }
+  a {
+    display: block; padding: 0.75rem 0.6rem; font-family: var(--titre); font-weight: 700; font-stretch: 100%;
+    font-size: clamp(0.9rem, 0.84rem + 0.3vw, 1.06rem); line-height: 1.1; text-decoration: none; white-space: nowrap;
+    transition: font-stretch 0.45s var(--sortie);
+  }
+  a:hover { font-stretch: 128%; }
+  a[aria-current] { font-weight: 900; font-stretch: 128%; }
+  @media (max-width: 480px) {
+    a { font-stretch: 82%; padding-inline: 0.45rem; }
+    a:hover, a[aria-current] { font-stretch: 98%; }
+  }
+</style>

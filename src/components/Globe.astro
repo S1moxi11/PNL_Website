@@ -1,0 +1,228 @@
+---
+import { pointsDeTerre } from '../lib/globe.ts';
+import { clips, lieux } from '../data/clips.ts';
+import { dateTexte } from '../data/tours.ts';
+
+// clips.ts est déjà dans l'ordre de sortie ; certaines dates n'ont que l'année et ne se trient pas.
+const rang = (id: string) => clips.findIndex((c) => c.lieux.includes(id));
+const parLieu = lieux
+  .map((l) => ({ ...l, clips: clips.filter((c) => c.lieux.includes(l.id)) }))
+  .sort((a, b) => rang(a.id) - rang(b.id));
+---
+
+<div class="monde" data-monde>
+  <div class="vue">
+    <canvas data-globe aria-hidden="true"></canvas>
+  </div>
+  <ol role="list" class="escales">
+    {
+      parLieu.map((l, i) => (
+        <li>
+          <details name="escales" data-coord={l.coord.join(',')} open={i === 0}>
+            <summary>
+              <span class="inter">{l.clips.map((c) => c.titre).join(', ')}</span>
+              <span class="ou">
+                {l.nom}, {l.clips[0]!.date.slice(0, 4)}
+              </span>
+            </summary>
+            {l.clips.map((c) => (
+              <p>
+                {c.date.length > 4 && <b>{dateTexte(c.date).replace(/^./, (x) => x.toUpperCase())}. </b>}
+                {c.note}
+              </p>
+            ))}
+            {l.approx && <p class="petit">Les sources ne donnent que le pays : le point est posé au centre.</p>}
+          </details>
+        </li>
+      ))
+    }
+  </ol>
+  <script type="application/json" data-terre set:html={JSON.stringify(pointsDeTerre())} />
+</div>
+
+<script>
+  const racine = document.querySelector<HTMLElement>('[data-monde]')!;
+  const canvas = racine.querySelector<HTMLCanvasElement>('[data-globe]')!;
+  const ctx = canvas.getContext('2d')!;
+  const brut = JSON.parse(racine.querySelector('[data-terre]')!.textContent!) as number[];
+  const escales = [...racine.querySelectorAll<HTMLDetailsElement>('details')];
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RAD = Math.PI / 180;
+
+  type V3 = [number, number, number];
+  const vers = (lat: number, lon: number): V3 => {
+    const a = lat * RAD, o = lon * RAD;
+    return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)];
+  };
+  const terre: V3[] = [];
+  for (let i = 0; i < brut.length; i += 2) terre.push(vers(brut[i]!, brut[i + 1]!));
+  const lieux = escales.map((d) => {
+    const [lat, lon] = d.dataset.coord!.split(',').map(Number) as [number, number];
+    return { lat, lon, v: vers(lat, lon) };
+  });
+
+  let lat = 24, lon = -20, cibleLat = 38, cibleLon = 14, inertie = 0;
+  let choix = Math.max(0, escales.findIndex((d) => d.open));
+  let R = 0, C = 0, dpr = 1;
+  let prise: { x: number; y: number; lat: number; lon: number; bouge: boolean } | null = null;
+  let visible = true;
+
+  const viser = (i: number) => {
+    choix = i;
+    cibleLat = Math.max(-40, Math.min(50, lieux[i]!.lat));
+    let d = (lieux[i]!.lon - lon) % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    cibleLon = lon + d;
+    reveiller();
+  };
+
+  const taille = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const c = canvas.clientWidth;
+    canvas.width = canvas.height = Math.round(c * dpr);
+    C = (c * dpr) / 2;
+    R = C * 0.94;
+    reveiller();
+  };
+
+  const projeter = ([x, y, z]: V3, cl: number, sl: number, co: number, so: number): V3 => {
+    const x1 = x * co - z * so, z1 = x * so + z * co;
+    return [x1, y * cl - z1 * sl, y * sl + z1 * cl];
+  };
+
+  const dessiner = (t: number) => {
+    const cl = Math.cos(lat * RAD), sl = Math.sin(lat * RAD), co = Math.cos(lon * RAD), so = Math.sin(lon * RAD);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const g = ctx.createRadialGradient(C - R * 0.35, C - R * 0.45, R * 0.1, C, C, R);
+    g.addColorStop(0, '#6d2a9e');
+    g.addColorStop(0.65, '#3b1168');
+    g.addColorStop(1, '#23083f');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(C, C, R, 0, 7);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffd9a6';
+    for (const v of terre) {
+      const [x, y, z] = projeter(v, cl, sl, co, so);
+      if (z < 0.02) continue;
+      const r = (0.5 + z * 0.95) * R * 0.0062;
+      ctx.globalAlpha = 0.25 + z * 0.75;
+      ctx.beginPath();
+      ctx.arc(C + x * R, C - y * R, r, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    lieux.forEach((l, i) => {
+      const [x, y, z] = projeter(l.v, cl, sl, co, so);
+      if (z < 0) return;
+      const px = C + x * R, py = C - y * R;
+      if (i === choix) {
+        const p = calme ? 0.5 : (t / 1600) % 1;
+        ctx.strokeStyle = `rgba(255,230,0,${1 - p})`;
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.beginPath();
+        ctx.arc(px, py, (9 + p * 26) * dpr, 0, 7);
+        ctx.stroke();
+      }
+      ctx.fillStyle = i === choix ? '#ffe600' : '#ff7a4d';
+      ctx.strokeStyle = '#23083f';
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      ctx.arc(px, py, (i === choix ? 8 : 6) * dpr, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+    });
+  };
+
+  let enCours = false;
+  const reveiller = () => {
+    if (enCours) return;
+    enCours = true;
+    requestAnimationFrame(image);
+  };
+  const image = (t: number) => {
+    if (!prise) {
+      const k = calme ? 1 : 0.075;
+      if (Math.abs(inertie) > 0.02) {
+        cibleLon = lon += inertie;
+        inertie *= 0.94;
+      }
+      lat += (cibleLat - lat) * k;
+      lon += (cibleLon - lon) * k;
+    }
+    dessiner(t);
+    // La pulsation tourne tant que le globe est à l'écran ; sinon tout s'arrête.
+    if (visible && !document.hidden && (!calme || prise)) requestAnimationFrame(image);
+    else enCours = false;
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    prise = { x: e.clientX, y: e.clientY, lat, lon, bouge: false };
+    canvas.setPointerCapture(e.pointerId);
+    reveiller();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!prise) return;
+    const k = 57 / (R / dpr);
+    const avant = lon;
+    if (Math.hypot(e.clientX - prise.x, e.clientY - prise.y) > 5) prise.bouge = true;
+    lon = prise.lon - (e.clientX - prise.x) * k;
+    lat = Math.max(-60, Math.min(70, prise.lat + (e.clientY - prise.y) * k));
+    inertie = lon - avant;
+  });
+  const lacher = (e: PointerEvent) => {
+    if (!prise) return;
+    cibleLat = lat;
+    cibleLon = lon;
+    if (!prise.bouge) {
+      // Un simple appui : le lieu le plus proche.
+      inertie = 0;
+      const b = canvas.getBoundingClientRect();
+      const mx = (e.clientX - b.left) * dpr, my = (e.clientY - b.top) * dpr;
+      const [cl, sl, co, so] = [Math.cos(lat * RAD), Math.sin(lat * RAD), Math.cos(lon * RAD), Math.sin(lon * RAD)];
+      let meilleur = -1, dist = 26 * dpr;
+      lieux.forEach((l, i) => {
+        const [x, y, z] = projeter(l.v, cl, sl, co, so);
+        const d = Math.hypot(C + x * R - mx, C - y * R - my);
+        if (z > 0 && d < dist) [meilleur, dist] = [i, d];
+      });
+      if (meilleur >= 0) escales[meilleur]!.open = true;
+    }
+    prise = null;
+    reveiller();
+  };
+  canvas.addEventListener('pointerup', lacher);
+  canvas.addEventListener('pointercancel', lacher);
+
+  escales.forEach((d, i) => d.addEventListener('toggle', () => d.open && viser(i)));
+  new ResizeObserver(taille).observe(canvas);
+  new IntersectionObserver(([e]) => {
+    visible = e!.isIntersecting;
+    if (visible) reveiller();
+  }).observe(canvas);
+  document.addEventListener('visibilitychange', reveiller);
+  taille();
+  viser(choix);
+</script>
+
+<style>
+  .monde { display: grid; gap: 2rem; }
+  .vue canvas { width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 50%; }
+  .vue canvas:active { cursor: grabbing; }
+  .escales { display: grid; gap: 0.35rem; }
+  details { border-radius: 1.1rem; padding: 0.15rem 1.2rem; transition: background 0.4s; }
+  details[open] { background: #2b0a47; color: #ffe9d2; padding-bottom: 1.2rem; }
+  summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.2rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .inter { font-stretch: 86%; font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem); transition: font-stretch 0.5s var(--sortie); }
+  summary:hover .inter, [open] summary .inter { font-stretch: 112%; }
+  .ou { font-size: var(--t-petit); }
+  details p { max-width: 34rem; }
+  details p + p { margin-top: 0.6rem; }
+  @media (min-width: 950px) {
+    .monde { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; align-items: start; }
+    .vue { position: sticky; top: 6svh; margin-left: calc(var(--bord) * -1 - 6vw); max-width: 88svh; }
+  }
+</style>

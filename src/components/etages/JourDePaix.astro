@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import Etage from '../Etage.astro';
+import pochette from '../../assets/disques/gaza.jpg';
+---
+
+<Etage id="un-jour-de-paix" astre={{ x: '46%', y: '30%', taille: 'min(17svh, 12vw)' }} astreMobile={{ x: '50%', y: '30%', taille: '22vw' }}>
+  <div class="grille">
+    <div class="pochette"><Image src={pochette} alt="Pochette de Gaza : un soleil pâle, un arc-en-ciel sur des nuages couleur sable, et les mots « Un jour de paix » écrits à la main." widths={[500, 900, 1200]} sizes="(min-width: 900px) 40vw, 92vw" /></div>
+    <div class="colonne">
+      <p class="chapo">Cinquante-six mois sans un titre inédit. Puis un seul mot : « Gaza ».</p>
+      <p>L'annonce tombe le jeudi 7 décembre 2023, une minute de vidéo. Le morceau est attendu dans la nuit de jeudi à vendredi ; il n'arrive que le samedi à minuit, produit par Boumidjal, et signé PNL et Un jour de paix.</p>
+      <p>Pas d'album derrière, pas de tournée, pas de retour officiel. Juste ce titre, posé là parce qu'il fallait le dire maintenant.</p>
+    </div>
+  </div>
+</Etage>
+
+<style>
+  .grille { display: grid; gap: 2.6rem; }
+  .pochette { border-radius: 3px; overflow: hidden; }
+  .pochette :global(img) { width: 100%; }
+  @media (min-width: 900px) {
+    .grille { grid-template-columns: 5fr 6fr; gap: 7vw; align-items: center; padding-right: 5rem; }
+  }
+</style>
