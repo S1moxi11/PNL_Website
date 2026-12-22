@@ -1,0 +1,132 @@
+/* ---------- Socle ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: color-mix(in oklab, var(--encre-page, #fff4e2) 55%, transparent) transparent;
+}
+body {
+  --encre: #fff4e2;
+  --accent: #ffc46b;
+  font-family: var(--texte);
+  font-size: var(--t-corps);
+  font-optical-sizing: auto;
+  line-height: 1.52;
+  color: var(--encre);
+  background: #1b2a63;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+:root {
+  --titre: 'Anybody Variable', 'Arial Narrow', sans-serif;
+  --texte: 'Piazzolla Variable', 'Iowan Old Style', Georgia, serif;
+  --t-corps: clamp(1.15rem, 1.02rem + 0.5vw, 1.42rem);
+  --t-petit: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem);
+  --t-chapo: clamp(1.55rem, 1.2rem + 1.5vw, 2.5rem);
+  --t-inter: clamp(1.3rem, 1.1rem + 0.9vw, 1.9rem);
+  --bord: clamp(1.15rem, 4.2vw, 4.5rem);
+  --ressort: linear(0, 0.35 8%, 0.72 16%, 0.95 25%, 1.03 33%, 1.045 40%, 1.02 55%, 1);
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::selection { background: var(--accent); color: #14122b; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+a { color: inherit; text-decoration-thickness: 0.09em; text-underline-offset: 0.2em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+
+.hors-vue {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.evitement {
+  position: fixed; z-index: 100; left: 1rem; top: 1rem; padding: 0.7rem 1.1rem;
+  background: #fff4e2; color: #14122b; border-radius: 999px; transform: translateY(-250%);
+}
+.evitement:focus { transform: none; }
+
+/* ---------- La voûte ---------- */
+/*
+ * La rotation de 0,001° est volontaire : sans elle, Chrome rogne le canvas du mauvais côté quand un
+ * bloc opaque (pied de page, barre de recherche) le recouvre, et une bande vide apparaît à l'opposé.
+ */
+#ciel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transform: rotate(0.001deg); }
+.ciel-actif #ciel { opacity: 1; }
+[data-ciel] {
+  color: var(--encre);
+  background: linear-gradient(var(--c1), var(--c2) 50%, var(--c3));
+}
+[data-ciel].coupe { background: linear-gradient(90deg, var(--g) 50%, var(--d) 50%); }
+.ciel-actif [data-ciel] { background: none; }
+
+/* Sans WebGL (ou avant sa première image), chaque astre garde une silhouette en CSS. */
+html:not(.ciel-actif) [data-forme] { border-radius: 50%; }
+html:not(.ciel-actif) [data-forme='soleil'] { background: linear-gradient(var(--coeur), var(--halo)); box-shadow: 0 0 9rem 1rem var(--halo); }
+html:not(.ciel-actif) [data-forme='lampadaire'] { background: radial-gradient(50% 18%, var(--coeur) 60%, transparent), radial-gradient(closest-side, var(--halo), transparent); }
+html:not(.ciel-actif) :is([data-forme='neon'], [data-forme='anneau']) { border: 0.5rem solid #fff; box-shadow: 0 0 5rem var(--halo), inset 0 0 5rem var(--halo); }
+html:not(.ciel-actif) :is([data-forme='piece'], [data-forme='brume']) { background: radial-gradient(closest-side, var(--coeur), transparent); }
+html:not(.ciel-actif) [data-forme='planete'] {
+  border: 0.5rem solid #ffdccc; box-shadow: 0 0 5rem var(--halo);
+  background: radial-gradient(120% 90% at 40% 125%, #2f5cc0 55%, #cfdcff 76%, #ff9d8a 80%, transparent 96%), linear-gradient(var(--coeur), #a02bb0);
+}
+html:not(.ciel-actif) [data-forme='point'] { background: var(--coeur); box-shadow: 0 0 1.5rem var(--halo); }
+html:not(.ciel-actif) [data-forme='jumeaux'] { border-radius: 0; background: radial-gradient(circle at 24% 62%, var(--coeur) 10%, transparent 24%), radial-gradient(circle at 76% 38%, var(--coeur) 10%, transparent 24%); }
+html:not(.ciel-actif) [data-forme='lunettes']::before, html:not(.ciel-actif) [data-forme='lunettes']::after {
+  content: ''; position: absolute; inset: 6% 4%; border: 0.7rem solid var(--halo); border-radius: 38%; background: var(--coeur); translate: -60% 0;
+}
+html:not(.ciel-actif) [data-forme='lunettes']::after { translate: 60% 0; }
+
+/* ---------- Voix ---------- */
+.enseigne { font-family: var(--titre); font-weight: 900; line-height: 0.84; text-transform: uppercase; }
+.etiquette {
+  font-family: var(--titre); font-weight: 700; font-stretch: 100%;
+  font-size: var(--t-petit); line-height: 1.25;
+}
+.chapo { font-size: var(--t-chapo); line-height: 1.2; font-weight: 500; letter-spacing: -0.012em; }
+.inter { font-family: var(--titre); font-weight: 800; font-stretch: 112%; font-size: var(--t-inter); line-height: 1.08; }
+.colonne { max-width: 34rem; }
+.colonne > * + * { margin-top: 1.05em; }
+.petit { font-size: var(--t-petit); line-height: 1.45; }
+
+/* ---------- Boutons ---------- */
+.bouton {
+  display: inline-flex; align-items: center; gap: 0.7em; min-height: 3.1rem; padding: 0.7em 1.35em;
+  font-family: var(--titre); font-weight: 800; font-stretch: 105%; font-size: var(--t-petit); line-height: 1.1;
+  text-decoration: none; color: var(--fond-bouton, #14122b); background: var(--encre);
+  border: 0; border-radius: 999px;
+  transition: font-stretch 0.45s var(--sortie), scale 0.3s var(--sortie);
+}
+.bouton:hover { font-stretch: 135%; }
+.bouton:active { scale: 0.97; }
+.bouton--creux { background: none; color: var(--encre); box-shadow: inset 0 0 0 2px currentColor; }
+
+/* ---------- Photos : petites sources, grain et teinte plutôt que netteté forcée ---------- */
+.photo { position: relative; overflow: hidden; isolation: isolate; border-radius: 3px; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: 0.42;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+.photo--teinte img { filter: grayscale(1) contrast(1.12); mix-blend-mode: luminosity; }
+.photo--teinte { background: var(--teinte, var(--accent)); }
+
+/* ---------- Passage d'une page à l'autre ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: monter-sortie 0.45s var(--sortie) both; }
+::view-transition-new(root) { animation: monter-entree 0.6s var(--sortie) both; }
+@keyframes monter-sortie { to { transform: translateY(7vh); opacity: 0; } }
+@keyframes monter-entree { from { transform: translateY(-7vh); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

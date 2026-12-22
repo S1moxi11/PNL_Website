@@ -1,0 +1,25 @@
+---
+import Etage from '../Etage.astro';
+import Fondu from '../Fondu.astro';
+---
+
+<Etage id="tarterets" astre={{ x: '80%', y: '27%', taille: '5rem' }} astreMobile={{ x: '76%', y: '24%', taille: '3rem' }}>
+  <div class="grille">
+    <div class="texte colonne">
+      <p class="chapo">Corbeil-Essonnes, le 91. Des tours, un hall, et deux garçons que leur père élève seul.</p>
+      <p>Tarik arrive le lendemain de Noël 1986, Nabil au printemps 1989. Deux ans et quatre mois d'écart, le même palier, et bientôt les mêmes disques.</p>
+      <p>Puis la famille quitte les Tarterêts pour Brive-la-Gaillarde, en Corrèze, à près de quatre cents kilomètres. L'adolescence se passe là : un BEP électrotechnique pour l'aîné, le lycée puis des études de commerce pour le cadet, et du rap, tout le temps. Tarik écrit ses premiers textes vers quinze ans.</p>
+      <p>Ils finiront par revenir. Tout ce qui suit, les disques, les voyages, la tour Eiffel, repassera toujours par ce quartier.</p>
+    </div>
+    <div class="table"><Fondu /></div>
+  </div>
+</Etage>
+
+<style>
+  .grille { display: grid; gap: 4rem; }
+  @media (min-width: 900px) {
+    .grille { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(3rem, 8vw, 9rem); align-items: start; padding-right: 5rem; }
+    .texte { position: sticky; top: 22svh; }
+    .table { margin-top: -26svh; }
+  }
+</style>

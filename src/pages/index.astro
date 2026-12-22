@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import Ascenseur from '../components/Ascenseur.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import Tarterets from '../components/etages/Tarterets.astro';
+import Halls from '../components/etages/Halls.astro';
+import QueLaFamille from '../components/etages/QueLaFamille.astro';
+import MondeChico from '../components/etages/MondeChico.astro';
+import Legende from '../components/etages/Legende.astro';
+import Silence from '../components/etages/Silence.astro';
+import DeuxFreres from '../components/etages/DeuxFreres.astro';
+import JourDePaix from '../components/etages/JourDePaix.astro';
+import Toit from '../components/etages/Toit.astro';
+---
+
+<Base
+  titre="PNL, deux frères : des Tarterêts au sommet"
+  description="L'histoire de Tarik (Ademo) et Nabil (N.O.S) en neuf étages : un récit interactif sur PNL, du hall des Tarterêts au sommet de la tour Eiffel."
+>
+  <main id="contenu">
+    <Ouverture />
+    <Tarterets />
+    <Halls />
+    <QueLaFamille />
+    <MondeChico />
+    <Legende />
+    <Silence />
+    <DeuxFreres />
+    <JourDePaix />
+    <Toit />
+  </main>
+  <PiedDePage />
+  <Ascenseur />
+</Base>

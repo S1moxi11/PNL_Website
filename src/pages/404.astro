@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import { etage } from '../data/etages.ts';
+import { zone } from '../lib/styleEre.ts';
+import { lien } from '../lib/url.ts';
+const { ere } = etage('silence');
+---
+
+<Base titre="Étage introuvable" description="Cette page n'existe pas.">
+  <main id="contenu" {...zone(ere)}>
+    <Enseigne lignes={['Mauvais', 'étage']} wdth={64} niveau="h1" plafond={40} />
+    <p class="chapo">Cette page n'existe pas, ou elle a déménagé.</p>
+    <p><a class="bouton" href={lien('/')}>Reprendre au rez-de-chaussée</a></p>
+  </main>
+</Base>
+
+<style>
+  main { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.6rem; padding: 6rem var(--bord); }
+</style>

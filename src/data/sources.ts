@@ -1,0 +1,17 @@
+export const sources: { nom: string; url: string; pour: string }[] = [
+  { nom: 'Wikipédia, PNL (groupe)', url: 'https://fr.wikipedia.org/wiki/PNL_(groupe)', pour: 'naissances, enfance, chronologie' },
+  { nom: 'Wikipédia, Discographie de PNL', url: 'https://fr.wikipedia.org/wiki/Discographie_de_PNL', pour: 'pays de tournage des clips' },
+  { nom: 'SNEP, les certifications', url: 'https://snepmusique.com/les-certifications/?interprete=PNL', pour: 'disques de platine et de diamant' },
+  { nom: 'Charts in France', url: 'https://www.chartsinfrance.net/PNL/news-114858.html', pour: 'paliers de ventes de Deux frères' },
+  { nom: 'Booska-P', url: 'https://www.booska-p.com/musique/ventes/pnl-les-ventes-de-deux-freres/', pour: 'première semaine de Deux frères' },
+  { nom: 'Booska-P', url: 'https://www.booska-p.com/musique/dans-la-legende-de-pnl-10-ans-dune-revolution/', pour: 'Dans la légende, Planète Rap' },
+  { nom: 'The Fader', url: 'https://www.thefader.com/2016/06/14/pnl-couverture-article-francais', pour: 'la couverture de juin 2016' },
+  { nom: 'The Fader', url: 'https://www.thefader.com/2017/04/16/pnl-to-cancel-their-coachella-performance-immigration-issues', pour: 'Coachella 2017' },
+  { nom: 'Konbini', url: 'https://www.konbini.com/popculture/pnl-bercy/', pour: 'Bercy, novembre 2017' },
+  { nom: 'Noisey', url: 'https://noisey.vice.com/fr/article/8qknaa/de-naha-a-bene-la-trilogie-de-pnl-pour-les-nuls', pour: 'la saga Naha, Onizuka, Bené' },
+  { nom: 'Intrld', url: 'https://intrld.com/5-ans-apres-les-secrets-de-a-lammoniaque-de-pnl-reveles-toutes-ces-images-sont-absolument-veridiques/', pour: "coulisses d'À l'ammoniaque" },
+  { nom: 'Purebreak', url: 'https://www.purebreak.com/news/pnl-tease-le-clip-de-deux-freres-avec-un-premier-extrait-mysterieux/175255', pour: 'tournage de Deux frères' },
+  { nom: 'Charts in France', url: 'https://www.chartsinfrance.net/PNL/news-127057.html', pour: 'Gaza, décembre 2023' },
+  { nom: 'Generations', url: 'https://generations.fr/news/musique/82157/pnl-realise-un-exploit-avec-deux-freres-tous-les-morceaux-de-l-album-sont-desormais-certifies-diamant', pour: 'tous les titres de Deux frères en diamant' },
+  { nom: 'Kworb', url: 'https://kworb.net/spotify/artist/3NH8t45zOTqzlZgBvZRjvB_songs.html', pour: 'écoutes Spotify, relevé du 13 décembre 2026' },
+];

@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import Etage from '../Etage.astro';
+import fumee from '../../assets/img/fumee.jpg';
+import faisceaux from '../../assets/img/faisceaux.jpg';
+---
+
+<Etage id="silence" muet astre={{ x: '50%', y: '44%', taille: '10px' }}>
+  <div class="moment m1">
+    <p class="chapo">Pas de plateau télé. Pas de matinale. Pas d'explication de texte.</p>
+    <p>En juin 2016, le magazine américain The Fader les met en couverture. L'entretien n'est pas filmé.</p>
+  </div>
+  <figure class="photo photo--teinte p1"><Image src={fumee} alt="Un des deux frères, tête baissée, laisse échapper un nuage de fumée." widths={[480, 736]} sizes="(min-width: 900px) 34vw, 78vw" /></figure>
+  <div class="moment m2">
+    <p class="chapo">Skyrock leur ouvre une semaine de Planète Rap. À leur place, ils envoient un singe.</p>
+    <p>Un chimpanzé pour les uns, un capucin pour les autres : même là-dessus, personne n'est d'accord. L'émission est restée dans les mémoires, et ils n'ont pas eu à parler.</p>
+  </div>
+  <div class="moment m3">
+    <p class="chapo">Avril 2017, Coachella. Le visa d'Ademo est refusé, le concert est annulé.</p>
+    <p>Ce devait être leur première scène américaine. Le désert de Californie attend toujours.</p>
+  </div>
+  <figure class="photo photo--teinte p2"><Image src={faisceaux} alt="Silhouette sur scène, tête levée, traversée par les faisceaux des projecteurs." widths={[480, 750]} sizes="(min-width: 900px) 38vw, 86vw" /></figure>
+  <div class="moment m4">
+    <p class="chapo">22 novembre 2017, Bercy. Fin de la première tournée.</p>
+    <p>Ils chantent, ils saluent, puis plus rien pendant sept mois.</p>
+  </div>
+</Etage>
+
+<style>
+  .moment { max-width: 31rem; }
+  .moment p + p { margin-top: 1rem; }
+  .chapo { font-weight: 400; }
+  .photo { --teinte: #6f86ff; }
+  .photo :global(img) { opacity: 0.92; }
+  .moment, .photo { margin-top: 20svh; }
+  .m1 { margin-top: 0; }
+  .p1 { width: min(78vw, 30rem); aspect-ratio: 1; margin-left: auto; }
+  .p2 { width: min(86vw, 33rem); aspect-ratio: 4 / 5; }
+  @media (min-width: 900px) {
+    .m1 { margin-left: 8vw; }
+    .p1 { margin-right: 9vw; margin-top: 8svh; }
+    .m2 { margin-top: -14svh; }
+    .m3 { margin-left: auto; margin-right: 12vw; }
+    .p2 { margin-top: 6svh; margin-left: 6vw; }
+    .m4 { margin-left: 50vw; margin-top: -30svh; }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Globe from '../components/Globe.astro';
+import { etage } from '../data/etages.ts';
+import { zone } from '../lib/styleEre.ts';
+
+const { ere } = etage('dans-la-legende');
+---
+
+<Base
+  encre={ere.encre}
+  pied={ere.encre}
+  titre="Le monde : où PNL a tourné ses clips"
+  description="De Scampia à la Jamaïque, les lieux de tournage des clips de PNL sur un globe à faire tourner."
+>
+  <main id="contenu" {...zone(ere)}>
+    <Enseigne lignes={['Le monde', 'ou rien']} wdth={88} niveau="h1" plafond={34} />
+    <p class="chapo">De juin 2015 à août 2019, chaque disque a élargi la carte. Faites tourner le globe, ou suivez les clips dans l'ordre.</p>
+    <Globe />
+  </main>
+  <PiedDePage />
+</Base>
+
+<style>
+  main { padding: clamp(5.5rem, 13svh, 8rem) var(--bord) 9rem; }
+  .chapo { max-width: 26em; margin: 1.8rem 0 clamp(2.5rem, 7svh, 5rem); }
+</style>

@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PiedDePage from '../../components/PiedDePage.astro';
+import Enseigne from '../../components/Enseigne.astro';
+import { bonusDeuxFreres, disques, dureeTotale } from '../../data/disques.ts';
+import { mmss } from '../../lib/texte.ts';
+import { tour } from '../../data/tours.ts';
+import { zone } from '../../lib/styleEre.ts';
+import { lien } from '../../lib/url.ts';
+import qlf from '../../assets/disques/que-la-famille.jpg';
+import lmc from '../../assets/disques/le-monde-chico.jpg';
+import dll from '../../assets/disques/dans-la-legende.jpg';
+import df from '../../assets/disques/deux-freres.webp';
+
+export const getStaticPaths = () => disques.map((d, i) => ({ params: { slug: d.slug }, props: { d, i } }));
+const { d, i } = Astro.props;
+const images: Record<string, ImageMetadata> = { 'que-la-famille': qlf, 'le-monde-chico': lmc, 'dans-la-legende': dll, 'deux-freres': df };
+const pochette = images[d.pochette]!;
+const total = dureeTotale(d);
+const plusLong = Math.max(...d.morceaux.map((m) => m.s));
+const dure = total >= 3600 ? `${Math.floor(total / 3600)} h ${String(Math.floor((total % 3600) / 60)).padStart(2, '0')}` : `${Math.round(total / 60)} minutes`;
+const reperes = [
+  { cle: 'Sortie', valeur: d.sortieTexte },
+  { cle: 'Durée', valeur: `${d.morceaux.length} titres, ${dure}` },
+  ...(d.certification ? [{ cle: 'Certification', valeur: `${d.certification.niveau}, ${d.certification.quand}` }] : []),
+  ...d.reperes,
+];
+const voisins = [disques[i - 1], disques[i + 1]];
+const json = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicAlbum',
+  name: d.titre,
+  byArtist: { '@type': 'MusicGroup', name: 'PNL' },
+  datePublished: d.sortie,
+  numTracks: d.morceaux.length,
+};
+---
+
+<Base encre={d.ere.encre} titre={`${d.titre} (${d.sortie.slice(0, 4)}), PNL`} description={`${d.accroche} ${d.genre} de PNL sorti le ${d.sortieTexte} : titres, durées, clips et repères.`}>
+  <script slot="tete" type="application/ld+json" is:inline set:html={JSON.stringify(json)} />
+  <main id="contenu" class:list={[{ coupe: d.ere.ciel.coupe }]} {...zone(d.ere)}>
+    <Enseigne lignes={d.lignes} wdth={d.wdth} niveau="h1" plafond={36} />
+    <div class="grille">
+      <div class="pochette">
+        <Image src={pochette} alt={d.altPochette} widths={[500, 900, 1200].filter((w) => w <= pochette.width)} sizes="(min-width: 950px) 44vw, 92vw" loading="eager" fetchpriority="high" transition:name={`pochette-${d.slug}`} />
+      </div>
+      <div class="colonne">
+        <p class="chapo">{d.accroche}</p>
+        {d.regard.map((p) => <p>{p}</p>)}
+        <dl>
+          {reperes.map((r) => (
+            <div>
+              <dt>{r.cle}</dt>
+              <dd>{r.valeur}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <section aria-labelledby="titres">
+      <h2 id="titres" class="inter">Les titres</h2>
+      <ol role="list" class="pistes">
+        {
+          d.morceaux.map((m) => {
+            const t = tour(d, m);
+            return (
+              <li style={`--l:${((m.s / plusLong) * 100).toFixed(1)}%`}>
+                <span class="n">{m.n}</span>
+                <span class="nom">
+                  {m.titre}
+                  {m.feat && <small>avec {m.feat}</small>}
+                  {t.clip && <small>{t.clip.ou ? `clip : ${t.clip.ou}` : `clip : ${t.clip.quand}`}</small>}
+                </span>
+                <span class="duree">{mmss(m.s)}</span>
+              </li>
+            );
+          })
+        }
+      </ol>
+      {
+        d.slug === 'deux-freres' && (
+          <p class="colonne bonus">L'édition augmentée ajoute six titres : {bonusDeuxFreres.join(', ')}.</p>
+        )
+      }
+      <p class="suite"><a class="bouton" href={`${lien('/cite/')}?q=${encodeURIComponent(d.titre)}`}>Voir ses tours dans la cité</a></p>
+    </section>
+  </main>
+  <nav class="voisins" aria-label="Autres disques">
+    {
+      voisins.map((v, k) =>
+        v ? (
+          <a href={lien(`/disques/${v.slug}/`)} style={`background:${v.ere.ciel.coupe ? `linear-gradient(90deg,${v.ere.ciel.coupe[0]} 50%,${v.ere.ciel.coupe[1]} 50%)` : `linear-gradient(150deg,${v.ere.ciel.tons.join(',')})`};color:${v.ere.encre}`}>
+            <span>{k ? 'Le disque suivant' : 'Le disque précédent'}</span>
+            <span class="inter">{v.titre}</span>
+          </a>
+        ) : (
+          <a class="recit" href={lien(k ? '/#un-jour-de-paix' : '/#halls')}>
+            <span>{k ? 'Et après' : 'Et avant'}</span>
+            <span class="inter">{k ? 'Un jour de paix' : 'Les halls'}</span>
+          </a>
+        ),
+      )
+    }
+  </nav>
+  <PiedDePage />
+</Base>
+
+<style>
+  main { padding: clamp(5.5rem, 13svh, 8rem) var(--bord) 8rem; }
+  .grille { display: grid; gap: 2.6rem; margin-top: clamp(2rem, 6svh, 4rem); }
+  .pochette { overflow: hidden; border-radius: 3px; box-shadow: 0 34px 60px -38px #000b; }
+  .pochette :global(img) { width: 100%; }
+  dl { display: grid; gap: 0.5rem; margin-top: 2.4rem !important; }
+  dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; align-items: baseline; }
+  dt { font-size: var(--t-petit); }
+  dd { margin: 0; font-family: var(--titre); font-weight: 700; font-size: 1.08rem; line-height: 1.25; }
+  section { margin-top: 7rem; }
+  section h2 { font-size: clamp(1.8rem, 1.3rem + 2vw, 3rem); }
+  .pistes { margin-top: 1.8rem; display: grid; gap: 3px; }
+  .pistes li {
+    position: relative; display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: center; gap: 0.6rem; min-height: 3.6rem; padding: 0.5rem 1rem 0.45rem 0.6rem;
+    isolation: isolate; border-radius: 3px;
+  }
+  /* La durée se lit aussi comme une longueur. */
+  .pistes li::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--l); z-index: -1; background: color-mix(in oklab, var(--encre) 13%, transparent); border-radius: 3px; transition: background 0.3s; }
+  .pistes li:hover::before { background: color-mix(in oklab, var(--encre) 24%, transparent); }
+  .n { font-family: var(--titre); font-weight: 900; font-stretch: 60%; font-size: 1.5rem; text-align: right; padding-right: 0.5rem; }
+  .nom { font-family: var(--titre); font-weight: 800; font-stretch: 96%; font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem); line-height: 1.15; transition: font-stretch 0.5s var(--sortie); }
+  .pistes li:hover .nom { font-stretch: 112%; }
+  small { display: block; margin-top: 0.15rem; font-family: var(--texte); font-weight: 450; font-size: var(--t-petit); line-height: 1.3; font-stretch: normal; }
+  .duree { font-family: var(--titre); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+  .bonus { margin-top: 1.6rem; }
+  .suite { margin-top: 2.2rem; }
+  .voisins { display: grid; position: relative; z-index: 2; }
+  .voisins a { display: grid; gap: 0.4rem; align-content: end; min-height: 13rem; padding: 2rem var(--bord); text-decoration: none; font-size: var(--t-petit); }
+  .voisins .inter { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.6rem); font-stretch: 78%; transition: font-stretch 0.6s var(--sortie); }
+  .voisins a:hover .inter { font-stretch: 112%; }
+  .recit { background: #1b2a63; color: #fff4e2; }
+  @media (min-width: 950px) {
+    .grille { grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; }
+    .pochette { position: sticky; top: 6svh; max-width: 86svh; }
+    .voisins { grid-template-columns: 1fr 1fr; }
+    .voisins a { min-height: 18rem; }
+    .voisins a:last-child { text-align: right; }
+  }
+</style>

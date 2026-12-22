@@ -1,0 +1,16 @@
+---
+import { lien } from '../lib/url.ts';
+---
+
+<footer>
+  <p>
+    Site de fan, sans lien avec PNL ni QLF. Musiques, pochettes et photographies appartiennent à leurs auteurs.{' '}
+    <a href={lien('/a-propos/#sources')}>Sources</a>, <a href={lien('/a-propos/#ecrire')}>corriger une erreur</a>.
+  </p>
+</footer>
+
+<style>
+  footer { position: relative; z-index: 3; padding: 1.8rem var(--bord) max(5.5rem, env(safe-area-inset-bottom)); background: var(--fond-pied); color: #dcd8f5; font-size: var(--t-petit); line-height: 1.45; }
+  p { max-width: 46rem; }
+  @media (min-width: 1000px) { footer { padding-bottom: 2rem; } }
+</style>
